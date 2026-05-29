@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dino Tracker">
+    <meta name="theme-color" content="#050810">
+    <title>⚔️ DINO TRACKER</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ff88;
+            --secondary: #ff006e;
+            --accent: #ffbe0b;
+            --dark: #0a0e27;
+            --darker: #050810;
+            --text: #e0e0ff;
+            --border: #1a1f4e;
+        }
+
+        html { background: #050810; }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, var(--darker) 0%, #1a0033 50%, var(--dark) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 136, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 110, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .dino-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 0px;
+        }
+
+        .dino-bg span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            font-size: 26px;
+            opacity: 0.08;
+            user-select: none;
+            filter: grayscale(1) brightness(0.2);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 16px;
+            position: relative;
+            background: transparent;
+        }
+
+        html, body {
+            background-color: #050810 !important;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px var(--primary); }
+            50% { text-shadow: 0 0 20px var(--primary), 0 0 30px var(--primary); }
+        }
+
+        .header p {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 4px;
+        }
+
+        .input-section {
+            background: linear-gradient(135deg, rgba(26, 31, 78, 0.6), rgba(26, 10, 51, 0.6));
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 12px;
+            color: var(--accent);
+            margin-bottom: 6px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            padding: 10px;
+            color: var(--primary);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(0, 255, 136, 0.4);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 10px rgba(255, 0, 110, 0.5);
+        }
+
+        .btn-add {
+            grid-column: 1 / -1;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 6px;
+            color: var(--darker);
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(26, 31, 78, 0.6), rgba(26, 10, 51, 0.6));
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .stat-card:first-child {
+            border-top: 3px solid var(--primary);
+        }
+
+        .stat-card:last-child {
+            border-top: 3px solid var(--secondary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: var(--primary);
+            text-shadow: 0 0 8px var(--primary);
+        }
+
+        .stat-card:last-child .stat-value {
+            color: var(--secondary);
+            text-shadow: 0 0 8px var(--secondary);
+        }
+
+        .stat-details {
+            font-size: 11px;
+            color: rgba(224, 224, 255, 0.7);
+            line-height: 1.4;
+        }
+
+        .chart-container {
+            background: linear-gradient(135deg, rgba(26, 31, 78, 0.6), rgba(26, 10, 51, 0.6));
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        #progressChart {
+            max-height: 250px;
+        }
+
+        .projection-card {
+            background: linear-gradient(135deg, rgba(255, 190, 11, 0.1), rgba(255, 0, 110, 0.1));
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 20px;
+        }
+
+        .projection-title {
+            font-size: 12px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .projection-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .proj-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .proj-label {
+            font-size: 10px;
+            color: rgba(224, 224, 255, 0.6);
+            margin-bottom: 4px;
+        }
+
+        .proj-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .history-section {
+            margin-top: 24px;
+        }
+
+        .history-title {
+            font-size: 14px;
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            background: linear-gradient(90deg, rgba(0, 255, 136, 0.1), rgba(255, 0, 110, 0.1));
+            border-left: 3px solid var(--primary);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .history-date {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .history-data {
+            color: var(--text);
+        }
+
+        .history-level {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .btn-delete {
+            background: rgba(255, 0, 110, 0.3);
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: var(--secondary);
+            color: var(--darker);
+        }
+
+        .no-data {
+            text-align: center;
+            color: rgba(224, 224, 255, 0.5);
+            padding: 20px;
+            font-style: italic;
+        }
+
+        input[type="date"] {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            padding: 10px;
+            color: var(--primary);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-weight: bold;
+            width: 100%;
+            color-scheme: dark;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 10px rgba(255, 0, 110, 0.5);
+        }
+
+        .btn-io {
+            flex: 1;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            color: var(--primary);
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-io:hover {
+            background: rgba(0, 255, 136, 0.15);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+
+        .diff-card {
+            background: linear-gradient(135deg, rgba(26, 31, 78, 0.6), rgba(26, 10, 51, 0.6));
+            border: 2px solid var(--border);
+            border-top: 3px solid var(--accent);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .diff-title {
+            font-size: 11px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .diff-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .diff-item {
+            flex: 1;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .diff-label {
+            font-size: 10px;
+            color: rgba(224, 224, 255, 0.6);
+            margin-bottom: 4px;
+        }
+
+        .diff-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .diff-arrow {
+            font-size: 20px;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .diff-result {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 6px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .diff-result.atk-wins {
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+        }
+
+        .diff-result.def-wins {
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .diff-result.equal {
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dino-bg" id="dinoBg"></div>
+    <div class="container">
+        <div class="header">
+            <h1>⚔️ DINO TRACKER</h1>
+            <p>LEVELLING PROGRESSION MONITOR</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-grid">
+                <div class="input-group" style="grid-column: 1 / -1;">
+                    <label>📅 FECHA</label>
+                    <input type="date" id="dateInput">
+                </div>
+                <div class="input-group">
+                    <label>HP (DEFENSA)</label>
+                    <input type="number" id="hpInput" placeholder="Ej: 5610" min="0">
+                </div>
+                <div class="input-group">
+                    <label>ATK (ATAQUE)</label>
+                    <input type="number" id="atkInput" placeholder="Ej: 603" min="0">
+                </div>
+            </div>
+
+            <button class="btn-add" onclick="addEntry()">+ REGISTRAR PROGRESO</button>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button class="btn-io" onclick="exportData()">📤 EXPORTAR</button>
+                <label class="btn-io" style="cursor:pointer;">
+                    📥 IMPORTAR
+                    <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+                </label>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">⚔️ NIVEL ACTUAL</div>
+                <div class="stat-value" id="currentLevel">-</div>
+                <div class="stat-details" id="currentDetails">HP: - | ATK: -</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📈 PROGRESO TOTAL</div>
+                <div class="stat-value" id="totalProgress">-</div>
+                <div class="stat-details" id="progressDetails">Ganado: - niveles</div>
+            </div>
+        </div>
+
+        <div class="diff-card" id="diffCard">
+            <div class="diff-title">⚖️ DIFERENCIA ATK vs DEF</div>
+            <div class="diff-content">
+                <div class="diff-item">
+                    <div class="diff-label">🛡️ DEF (HP/10)</div>
+                    <div class="diff-value" id="defValue">-</div>
+                </div>
+                <div class="diff-arrow" id="diffArrow">↔</div>
+                <div class="diff-item">
+                    <div class="diff-label">⚔️ ATK</div>
+                    <div class="diff-value" id="atkValue">-</div>
+                </div>
+            </div>
+            <div class="diff-result" id="diffResult">-</div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">📊 PROGRESO DIARIO NIVEL</div>
+            <canvas id="progressChart" style="width:100%;height:220px;"></canvas>
+        </div>
+
+        <div class="projection-card">
+            <div class="projection-title">🔮 PROYECCIÓN 15 DÍAS</div>
+            <div class="projection-content">
+                <div class="proj-item">
+                    <div class="proj-label">Media/Día</div>
+                    <div class="proj-value" id="dailyAvg">0</div>
+                </div>
+                <div class="proj-item">
+                    <div class="proj-label">Nivel en 15d</div>
+                    <div class="proj-value" id="proj15">-</div>
+                </div>
+                <div class="proj-item">
+                    <div class="proj-label">Nivel Inicio</div>
+                    <div class="proj-value" id="initLevel">-</div>
+                </div>
+                <div class="proj-item">
+                    <div class="proj-label">Total Ganado</div>
+                    <div class="proj-value" id="totalGain">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <div class="history-title">📋 HISTORIAL</div>
+            <div class="history-list" id="historyList">
+                <div class="no-data">Sin registros aún. ¡Comienza a trackear!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'dino_tracker_data';
+        // Sin Chart.js — usamos canvas nativo
+
+        function calculateLevel(hp, atk) {
+            return Math.floor(hp / 10) + atk + 150;
+        }
+
+        function addEntry() {
+            const hp = parseInt(document.getElementById('hpInput').value);
+            const atk = parseInt(document.getElementById('atkInput').value);
+            const dateVal = document.getElementById('dateInput').value;
+
+            if (!hp || !atk) {
+                alert('Por favor completa HP y ATK');
+                return;
+            }
+            if (!dateVal) {
+                alert('Por favor selecciona una fecha');
+                return;
+            }
+
+            const data = getData();
+            if (!data.entries) data.entries = [];
+
+            const level = calculateLevel(hp, atk);
+
+            data.entries.push({
+                date: dateVal,
+                hp,
+                atk,
+                level,
+                timestamp: new Date(dateVal).getTime() + Date.now() % 1000
+            });
+
+            saveData(data);
+            document.getElementById('hpInput').value = '';
+            document.getElementById('atkInput').value = '';
+            updateUI();
+
+            const btn = event.target;
+            btn.textContent = '✓ REGISTRADO';
+            setTimeout(() => {
+                btn.textContent = '+ REGISTRAR PROGRESO';
+            }, 1500);
+        }
+
+        function exportData() {
+            const data = getData();
+            if (!data.entries || data.entries.length === 0) {
+                alert('No hay registros para exportar');
+                return;
+            }
+            const json = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+            const a = document.createElement('a');
+            a.setAttribute('href', dataUri);
+            a.setAttribute('download', 'dino_tracker_backup.json');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data.entries || !Array.isArray(data.entries)) {
+                        alert('Archivo no válido');
+                        return;
+                    }
+                    // Merge: combinar entradas existentes con las importadas sin duplicar timestamps
+                    const current = getData();
+                    const existingTs = new Set((current.entries || []).map(x => x.timestamp));
+                    const newEntries = data.entries.filter(x => !existingTs.has(x.timestamp));
+                    current.entries = [...(current.entries || []), ...newEntries];
+                    saveData(current);
+                    updateUI();
+                    alert(`✅ Importados ${newEntries.length} registros nuevos`);
+                } catch(err) {
+                    alert('Error al leer el archivo');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function deleteEntry(timestamp) {
+            const data = getData();
+            const ts = parseInt(timestamp);
+            data.entries = data.entries.filter(e => e.timestamp !== ts);
+            saveData(data);
+            updateUI();
+        }
+
+        function getData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? JSON.parse(stored) : { entries: [] };
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function updateUI() {
+            const data = getData();
+            const entries = data.entries || [];
+
+            // Obtener último registro
+            if (entries.length > 0) {
+                const latest = entries[entries.length - 1];
+                const first = entries[0];
+                const levelGain = latest.level - first.level;
+
+                document.getElementById('currentLevel').textContent = latest.level;
+                document.getElementById('currentDetails').textContent = `HP: ${latest.hp} | ATK: ${latest.atk}`;
+                document.getElementById('totalProgress').textContent = levelGain >= 0 ? `+${levelGain}` : levelGain;
+                document.getElementById('progressDetails').textContent = `Ganado: ${levelGain} niveles`;
+            } else {
+                document.getElementById('currentLevel').textContent = '-';
+                document.getElementById('currentDetails').textContent = 'HP: - | ATK: -';
+                document.getElementById('totalProgress').textContent = '-';
+                document.getElementById('progressDetails').textContent = 'Ganado: - niveles';
+            }
+
+            // Diferencia ATK vs DEF
+            if (entries.length > 0) {
+                const latest = entries[entries.length - 1];
+                const defVal = Math.floor(latest.hp / 10);
+                const atkVal = latest.atk;
+                const diff = atkVal - defVal;
+
+                document.getElementById('defValue').textContent = defVal;
+                document.getElementById('atkValue').textContent = atkVal;
+
+                const resultEl = document.getElementById('diffResult');
+                const arrowEl = document.getElementById('diffArrow');
+
+                if (diff > 0) {
+                    resultEl.textContent = `⚔️ ATK supera a DEF por +${diff} puntos`;
+                    resultEl.className = 'diff-result atk-wins';
+                    arrowEl.textContent = '→';
+                } else if (diff < 0) {
+                    resultEl.textContent = `🛡️ DEF supera a ATK por +${Math.abs(diff)} puntos`;
+                    resultEl.className = 'diff-result def-wins';
+                    arrowEl.textContent = '←';
+                } else {
+                    resultEl.textContent = '⚖️ ATK y DEF están equilibrados';
+                    resultEl.className = 'diff-result equal';
+                    arrowEl.textContent = '↔';
+                }
+            } else {
+                document.getElementById('defValue').textContent = '-';
+                document.getElementById('atkValue').textContent = '-';
+                document.getElementById('diffResult').textContent = 'Sin datos aún';
+                document.getElementById('diffResult').className = 'diff-result equal';
+            }
+
+            // Actualizar gráfico
+            updateChart(entries);
+
+            // Actualizar proyección
+            updateProjection(entries);
+
+            // Actualizar historial
+            updateHistory(entries);
+        }
+
+        function updateChart(entries) {
+            const canvas = document.getElementById('progressChart');
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const W = rect.width - 32;
+            const H = 220;
+            canvas.width = W * dpr;
+            canvas.height = H * dpr;
+            canvas.style.width = W + 'px';
+            canvas.style.height = H + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            // Agrupar por fecha
+            const dateMap = {};
+            entries.forEach(e => {
+                if (!dateMap[e.date] || e.level > dateMap[e.date]) dateMap[e.date] = e.level;
+            });
+            const dates = Object.keys(dateMap).sort();
+            const levels = dates.map(d => dateMap[d]);
+
+            if (levels.length === 0) {
+                ctx.fillStyle = 'rgba(224,224,255,0.3)';
+                ctx.font = '14px Courier New';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sin datos aún', W/2, H/2);
+                return;
+            }
+
+            // Calcular proyección
+            let avgPerDay = 0;
+            let projLevels = [];
+            let projDates = [];
+            if (levels.length >= 2) {
+                avgPerDay = (levels[levels.length-1] - levels[0]) / (levels.length - 1);
+                const lastDate = new Date(dates[dates.length-1]);
+                for (let i = 1; i <= 15; i++) {
+                    const d = new Date(lastDate);
+                    d.setDate(d.getDate() + i);
+                    projDates.push(d.toISOString().split('T')[0]);
+                    projLevels.push(Math.floor(levels[levels.length-1] + avgPerDay * i));
+                }
+            }
+
+            const avgLevel = levels.reduce((a,b) => a+b, 0) / levels.length;
+            const allLevels = [...levels, ...projLevels];
+            const allDates = [...dates, ...projDates];
+            const minV = Math.min(...allLevels) - 5;
+            const maxV = Math.max(...allLevels) + 5;
+
+            const PAD_L = 52, PAD_R = 12, PAD_T = 16, PAD_B = 36;
+            const chartW = W - PAD_L - PAD_R;
+            const chartH = H - PAD_T - PAD_B;
+
+            const xPos = i => PAD_L + (i / (allDates.length - 1 || 1)) * chartW;
+            const yPos = v => PAD_T + (1 - (v - minV) / (maxV - minV)) * chartH;
+
+            // Fondo grid
+            ctx.strokeStyle = 'rgba(26,31,78,0.8)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = PAD_T + (i/4) * chartH;
+                ctx.beginPath(); ctx.moveTo(PAD_L, y); ctx.lineTo(W - PAD_R, y); ctx.stroke();
+                const val = Math.round(maxV - (i/4)*(maxV-minV));
+                ctx.fillStyle = 'rgba(224,224,255,0.6)';
+                ctx.font = `${10 * dpr / dpr}px Courier New`;
+                ctx.textAlign = 'right';
+                ctx.fillText(val, PAD_L - 4, y + 4);
+            }
+
+            // Línea media (roja punteada)
+            if (levels.length >= 2) {
+                ctx.strokeStyle = '#ff006e';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(PAD_L, yPos(avgLevel));
+                ctx.lineTo(W - PAD_R, yPos(avgLevel));
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#ff006e';
+                ctx.font = '9px Courier New';
+                ctx.textAlign = 'left';
+                ctx.fillText('MED ' + Math.round(avgLevel), PAD_L + 2, yPos(avgLevel) - 3);
+            }
+
+            // Área + línea proyección (amarilla punteada)
+            if (projLevels.length > 0) {
+                ctx.strokeStyle = '#ffbe0b';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(xPos(levels.length - 1), yPos(levels[levels.length-1]));
+                projLevels.forEach((v, i) => ctx.lineTo(xPos(levels.length + i), yPos(v)));
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Etiqueta último punto proyección
+                const lastProjX = xPos(allLevels.length - 1);
+                const lastProjY = yPos(projLevels[projLevels.length-1]);
+                ctx.fillStyle = '#ffbe0b';
+                ctx.font = 'bold 10px Courier New';
+                ctx.textAlign = 'right';
+                ctx.fillText('PRY ' + projLevels[projLevels.length-1], lastProjX, lastProjY - 6);
+            }
+
+            // Área + línea real (verde)
+            const grad = ctx.createLinearGradient(0, PAD_T, 0, PAD_T + chartH);
+            grad.addColorStop(0, 'rgba(0,255,136,0.25)');
+            grad.addColorStop(1, 'rgba(0,255,136,0.01)');
+            ctx.beginPath();
+            ctx.moveTo(xPos(0), yPos(levels[0]));
+            levels.forEach((v, i) => ctx.lineTo(xPos(i), yPos(v)));
+            ctx.lineTo(xPos(levels.length-1), H - PAD_B);
+            ctx.lineTo(PAD_L, H - PAD_B);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(xPos(0), yPos(levels[0]));
+            levels.forEach((v, i) => ctx.lineTo(xPos(i), yPos(v)));
+            ctx.stroke();
+
+            // Puntos y etiquetas eje X (solo fechas reales, cada N)
+            const step = Math.max(1, Math.floor(dates.length / 4));
+            dates.forEach((d, i) => {
+                // Punto
+                ctx.beginPath();
+                ctx.arc(xPos(i), yPos(levels[i]), 4, 0, Math.PI*2);
+                ctx.fillStyle = '#00ff88';
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Etiqueta X cada N días
+                if (i % step === 0 || i === dates.length - 1) {
+                    ctx.fillStyle = 'rgba(224,224,255,0.7)';
+                    ctx.font = '9px Courier New';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(d.slice(5), xPos(i), H - PAD_B + 14);
+                }
+            });
+
+            // Leyenda
+            const legend = [
+                { color: '#00ff88', label: 'Real', dash: false },
+                { color: '#ffbe0b', label: 'Proyección', dash: true },
+                { color: '#ff006e', label: 'Media', dash: true },
+            ];
+            let lx = PAD_L;
+            legend.forEach(({ color, label, dash }) => {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                if (dash) ctx.setLineDash([4,3]); else ctx.setLineDash([]);
+                ctx.beginPath(); ctx.moveTo(lx, PAD_T - 4); ctx.lineTo(lx + 18, PAD_T - 4); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = color;
+                ctx.font = '9px Courier New';
+                ctx.textAlign = 'left';
+                ctx.fillText(label, lx + 21, PAD_T - 1);
+                lx += 21 + ctx.measureText(label).width + 12;
+            });
+        }
+
+        function updateProjection(entries) {
+            if (entries.length < 2) {
+                document.getElementById('dailyAvg').textContent = '0';
+                document.getElementById('proj15').textContent = '-';
+                document.getElementById('initLevel').textContent = '-';
+                document.getElementById('totalGain').textContent = '0';
+                return;
+            }
+
+            // Agrupar por fecha y obtener nivel máximo del día
+            const dateMap = {};
+            entries.forEach(e => {
+                if (!dateMap[e.date] || e.level > dateMap[e.date]) {
+                    dateMap[e.date] = e.level;
+                }
+            });
+
+            const dates = Object.keys(dateMap).sort();
+            const firstLevel = dateMap[dates[0]];
+            const lastLevel = dateMap[dates[dates.length - 1]];
+            const totalGain = lastLevel - firstLevel;
+            const dayCount = dates.length - 1;
+            const avgGain = dayCount > 0 ? totalGain / dayCount : 0;
+
+            const proj15 = Math.floor(lastLevel + (avgGain * 15));
+
+            document.getElementById('dailyAvg').textContent = avgGain.toFixed(2);
+            document.getElementById('proj15').textContent = proj15;
+            document.getElementById('initLevel').textContent = firstLevel;
+            document.getElementById('totalGain').textContent = totalGain;
+        }
+
+        function updateHistory(entries) {
+            const sortedEntries = [...entries].sort((a, b) => b.timestamp - a.timestamp);
+            const historyList = document.getElementById('historyList');
+
+            if (sortedEntries.length === 0) {
+                historyList.innerHTML = '<div class="no-data">Sin registros aún. ¡Comienza a trackear!</div>';
+                return;
+            }
+
+            historyList.innerHTML = '';
+            sortedEntries.forEach(entry => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <div>
+                        <span class="history-date">${entry.date}</span>
+                        <span class="history-data"> HP: ${entry.hp} | ATK: ${entry.atk}</span>
+                        <span class="history-level"> Lvl ${entry.level}</span>
+                    </div>
+                `;
+                const btn = document.createElement('button');
+                btn.className = 'btn-delete';
+                btn.textContent = 'DEL';
+                btn.addEventListener('click', () => deleteEntry(entry.timestamp));
+                div.appendChild(btn);
+                historyList.appendChild(div);
+            });
+        }
+
+        // Generar grid denso de dinos como fondo (estilo foto del juego)
+        function initDinoBg() {
+            const bg = document.getElementById('dinoBg');
+            const dino = '🦖';
+            const cols = Math.ceil(window.innerWidth / 44) + 1;
+            const rows = Math.ceil(window.innerHeight / 44) + 1;
+            const count = cols * rows;
+            for (let i = 0; i < count; i++) {
+                const span = document.createElement('span');
+                span.textContent = dino;
+                bg.appendChild(span);
+            }
+        }
+
+        // Inicializar fecha de hoy
+        document.getElementById('dateInput').value = new Date().toISOString().split('T')[0];
+
+        // Inicializar
+        initDinoBg();
+        updateUI();
+    </script>
+</body>
+</html>
